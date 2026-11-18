@@ -1,13 +1,12 @@
-﻿using GorillaInfoWatch.Utilities;
-using GorillaLibrary.Extensions;
-using PlayFab.ClientModels;
+﻿using GorillaLibrary.Extensions;
+using GorillaLibrary.Utilities;
 using System;
 
 namespace GorillaInfoWatch.Extensions;
 
 public static class PlayerExtensions
 {
-    public static GetAccountInfoResult GetAccountInfo(this NetPlayer netPlayer, Action<GetAccountInfoResult> onAccountInfoRecieved) => PlayerUtility.GetAccountInfo(netPlayer.UserId, onAccountInfoRecieved);
+    public static PlayerProfileResult GetAccountInfo(this NetPlayer netPlayer, Action<PlayerProfileResult> onAccountInfoRecieved) => PlayerUtility.GetPlayerProfile(netPlayer.UserId, onAccountInfoRecieved);
 
     public static string GetPlayerName(this NetPlayer player, bool limitLength = true)
     {

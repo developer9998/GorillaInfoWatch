@@ -58,7 +58,7 @@ namespace GorillaInfoWatch.Screens
             }
 
             VRRig rig = rigContainer.Rig;
-            GetAccountInfoResult accountInfo = player.GetAccountInfo(result => SetContent());
+            var accountInfo = player.GetAccountInfo(result => SetContent());
 
             PageBuilder inspectorPage = new();
 
@@ -94,7 +94,7 @@ namespace GorillaInfoWatch.Screens
             float[] colourDigits = [playerColour.r, playerColour.g, playerColour.b];
             lines.AppendLine().Append("Colour: ").AppendColour(string.Join(' ', colourDigits.Select(digit => Mathf.Round(digit * 9f))), playerColour).AppendLine();
 
-            lines.Append("Creation Date: ").AppendLine((accountInfo != null && accountInfo.AccountInfo?.TitleInfo?.Created is DateTime utcTime && utcTime.ToLocalTime() is DateTime localTime) ? $"{localTime:d} at {localTime:t}" : ". . .");
+            lines.Append("Creation Date: ").AppendLine((accountInfo != null && accountInfo.Created is DateTime utcTime && utcTime.ToLocalTime() is DateTime localTime) ? $"{localTime:d} at {localTime:t}" : ". . .");
 
             bool isLocal = player.IsLocal;
 

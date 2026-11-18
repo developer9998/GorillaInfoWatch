@@ -4,6 +4,7 @@ using GorillaInfoWatch.Models.Widgets;
 using GorillaInfoWatch.Tools;
 using GorillaInfoWatch.Utilities;
 using GorillaLibrary.Extensions;
+using GorillaLibrary.Utilities;
 using GorillaNetworking;
 using GorillaTagScripts.VirtualStumpCustomMaps;
 using PlayFab.ClientModels;
@@ -53,8 +54,8 @@ namespace GorillaInfoWatch.Screens
 
                 string userId = presence.FriendLinkId;
 
-                TaskCompletionSource<GetAccountInfoResult> completionSource = new();
-                GetAccountInfoResult currentAccountInfo = PlayerUtility.GetAccountInfo(userId, completionSource.SetResult, 10);
+                TaskCompletionSource<PlayerProfileResult> completionSource = new();
+                var currentAccountInfo = GorillaLibrary.Utilities.PlayerUtility.GetPlayerProfile(userId, completionSource.SetResult, 10);
                 currentAccountInfo ??= await completionSource.Task;
             }
 
@@ -107,9 +108,9 @@ namespace GorillaInfoWatch.Screens
 
                 string userId = presence.FriendLinkId;
 
-                GetAccountInfoResult accountInfo = PlayerUtility.GetAccountInfo(userId, null); // Intentionally leave out maximum cache duration
+                var accountInfo = GorillaLibrary.Utilities.PlayerUtility.GetPlayerProfile(userId, null); // Intentionally leave out maximum cache duration
 
-                if (accountInfo is null || accountInfo.AccountInfo is null || accountInfo.AccountInfo.TitleInfo is null)
+                if (accountInfo is null)
                     continue;
 
                 string userName = presence.UserName;
@@ -117,7 +118,7 @@ namespace GorillaInfoWatch.Screens
                 bool? isPublic = presence.IsPublic;
                 string zoneName = presence.Zone;
 
-                string playerName = ((string.IsNullOrEmpty(userName) || string.IsNullOrWhiteSpace(userName)) && accountInfo.AccountInfo.TitleInfo.DisplayName != null && accountInfo.AccountInfo.TitleInfo.DisplayName.Length > 4) ? accountInfo.AccountInfo.TitleInfo.DisplayName[0..^4] : userName;
+                string playerName = ((string.IsNullOrEmpty(userName) || string.IsNullOrWhiteSpace(userName)) && accountInfo.DisplayName != null && accountInfo.DisplayName.Length > 4) ? accountInfo.DisplayName[0..^4] : userName;
 
                 bool isRoomPublic = isPublic.GetValueOrDefault(false);
                 bool isOffline = string.IsNullOrEmpty(roomId) || roomId.Length == 0;

@@ -36,7 +36,7 @@ namespace GorillaInfoWatch.Screens
                 Mathf.RoundToInt(playerColour32.b)));
 
             var accountInfo = NetworkSystem.Instance.GetLocalPlayer().GetAccountInfo(result => SetContent());
-            lines.Add($"Creation Date: {(accountInfo is null || accountInfo.AccountInfo?.TitleInfo?.Created is not DateTime created ? ". . ." : $"{created:d} at {created:t}")}");
+            lines.Add($"Creation Date: {(accountInfo is null || accountInfo.Created is not DateTime created ? ". . ." : $"{created:d} at {created:t}")}");
 
             lines.Skip().Add($"Cosmetics: {CosmeticsController.instance.unlockedCosmetics.Count}");
             lines.Add($"Shiny Rocks: {CosmeticsController.instance.CurrencyBalance}");
