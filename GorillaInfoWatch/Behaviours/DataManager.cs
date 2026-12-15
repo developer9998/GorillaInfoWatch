@@ -128,8 +128,16 @@ internal class DataManager : MonoBehaviour
     {
         EnsureDataCollection(DataLocation.Persistent);
 
-        if (File.Exists(dataLocation)) dataPerTypeDict[DataLocation.Persistent] = JsonConvert.DeserializeObject<Dictionary<string, object>>(File.ReadAllText(dataLocation));
-        else WritePersistentData();
+        if (File.Exists(dataLocation))
+        {
+            using FileStream fs = new(dataLocation, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            using StreamReader reader = new(fs);
+            string content = reader.ReadToEnd();
+            dataPerTypeDict[DataLocation.Persistent] = JsonConvert.DeserializeObject<Dictionary<string, object>>(content);
+            return;
+        }
+        
+        WritePersistentData();
     }
 
     private void WritePersistentData()
@@ -137,12 +145,8 @@ internal class DataManager : MonoBehaviour
         EnsureDataCollection(DataLocation.Persistent);
 
         string serialized = JsonConvert.SerializeObject(dataPerTypeDict[DataLocation.Persistent], serializeSettings);
-
-        ThreadingHelper.Instance.StartAsyncInvoke(() =>
-        {
-            File.WriteAllText(dataLocation, serialized);
-            return null;
-        });
+        using StreamWriter writer = new(dataLocation);
+        writer.WriteLine(serialized);
     }
 
     private void EnsureDataCollection(DataLocation dataType)
